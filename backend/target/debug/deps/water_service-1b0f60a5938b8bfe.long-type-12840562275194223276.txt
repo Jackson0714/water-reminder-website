@@ -1,0 +1,2 @@
+fn(axum::extract::State<Arc<GlobalState>>, JwtClaims, axum::Json<AddWaterReq>) -> impl std::future::Future<Output = {type error}> {add_water}
+fn(axum::extract::State<Arc<GlobalState>>, JwtClaims, axum::Json<AddWaterReq>) -> impl std::future::Future<Output = {type error}> {add_water}: Handler<_, _>

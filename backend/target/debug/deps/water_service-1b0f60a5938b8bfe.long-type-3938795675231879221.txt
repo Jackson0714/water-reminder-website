@@ -1,0 +1,2 @@
+fn(axum::extract::State<Arc<GlobalState>>, axum::Json<RegisterReq>) -> impl std::future::Future<Output = {type error}> {auth::register}
+fn(axum::extract::State<Arc<GlobalState>>, axum::Json<RegisterReq>) -> impl std::future::Future<Output = {type error}> {auth::register}: Handler<_, _>
