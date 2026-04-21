@@ -3,7 +3,8 @@ use axum::{
     Json, extract::State,
 };
 use serde::{Deserialize, Serialize};
-use chrono::{Utc, Duration, NaiveDate, Datelike};
+use chrono::{Utc, Duration, NaiveDate, Datelike, TimeZone};
+use chrono_tz::Asia::Shanghai;
 use sqlx::Row;
 use crate::{AppState, AppResult, jwt::JwtClaims};
 
@@ -174,8 +175,9 @@ async fn get_report(
 
     let logs: Vec<WaterLogEntry> = rows.iter().map(|r| {
         let dt: chrono::DateTime<Utc> = r.get("drank_at");
+        let shanghai_dt = dt.with_timezone(&Shanghai);
         WaterLogEntry {
-            time: dt.format("%H:%M").to_string(),
+            time: shanghai_dt.format("%H:%M").to_string(),
             amount_ml: r.get("amount_ml"),
         }
     }).collect();

@@ -46,6 +46,25 @@
             />
           </el-form-item>
 
+          <el-form-item label="午休免打扰">
+            <el-time-select
+              v-model="form.reminder_lunch_start"
+              start="11:00"
+              step="00:30"
+              end="14:00"
+              style="width: 100px"
+            />
+            <span style="margin: 0 8px; color: #666">至</span>
+            <el-time-select
+              v-model="form.reminder_lunch_end"
+              start="11:00"
+              step="00:30"
+              end="15:00"
+              style="width: 100px"
+            />
+            <span style="margin-left: 8px; color: #999; font-size: 12px">提醒时段内避开此时段</span>
+          </el-form-item>
+
           <el-form-item>
             <el-button type="primary" @click="handleSave" :loading="saving">
               保存设置
@@ -109,7 +128,9 @@ const waterStore = useWaterStore()
 const form = reactive({
   goal_ml: 2000,
   reminder_start_hour: '08:00',
-  reminder_end_hour: '20:00'
+  reminder_end_hour: '20:00',
+  reminder_lunch_start: '12:00',
+  reminder_lunch_end: '13:00'
 })
 
 const saving = ref(false)
@@ -134,7 +155,9 @@ const handleSave = async () => {
     await waterStore.updateSettings({
       goal_ml: form.goal_ml,
       reminder_start_hour: parseInt(form.reminder_start_hour.split(':')[0]),
-      reminder_end_hour: parseInt(form.reminder_end_hour.split(':')[0])
+      reminder_end_hour: parseInt(form.reminder_end_hour.split(':')[0]),
+      reminder_lunch_start: parseInt(form.reminder_lunch_start.split(':')[0]),
+      reminder_lunch_end: parseInt(form.reminder_lunch_end.split(':')[0])
     })
     ElMessage.success('设置已保存')
   } catch (err) {
@@ -155,6 +178,8 @@ const loadSettings = async () => {
       form.goal_ml = waterStore.settings.goal_ml
       form.reminder_start_hour = `${String(waterStore.settings.reminder_start_hour).padStart(2, '0')}:00`
       form.reminder_end_hour = `${String(waterStore.settings.reminder_end_hour).padStart(2, '0')}:00`
+      form.reminder_lunch_start = `${String(waterStore.settings.reminder_lunch_start || 12).padStart(2, '0')}:00`
+      form.reminder_lunch_end = `${String(waterStore.settings.reminder_lunch_end || 13).padStart(2, '0')}:00`
     }
   } catch (err) {
     console.error(err)

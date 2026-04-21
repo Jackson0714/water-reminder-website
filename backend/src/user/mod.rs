@@ -30,6 +30,8 @@ pub struct SettingsResp {
     pub goal_ml: i32,
     pub reminder_start_hour: i32,
     pub reminder_end_hour: i32,
+    pub reminder_lunch_start: i32,
+    pub reminder_lunch_end: i32,
 }
 
 #[derive(Debug, serde::Deserialize)]
@@ -37,6 +39,8 @@ pub struct UpdateSettingsReq {
     pub goal_ml: Option<i32>,
     pub reminder_start_hour: Option<i32>,
     pub reminder_end_hour: Option<i32>,
+    pub reminder_lunch_start: Option<i32>,
+    pub reminder_lunch_end: Option<i32>,
 }
 
 async fn list_users(
@@ -69,7 +73,7 @@ async fn get_settings(
     claims: JwtClaims,
 ) -> AppResult<Json<SettingsResp>> {
     let row = sqlx::query(
-        "SELECT goal_ml, reminder_start_hour, reminder_end_hour FROM water_settings WHERE user_id = $1"
+        "SELECT goal_ml, reminder_start_hour, reminder_end_hour, COALESCE(reminder_lunch_start, 12) as reminder_lunch_start, COALESCE(reminder_lunch_end, 13) as reminder_lunch_end FROM water_settings WHERE user_id = $1"
     )
     .bind(&claims.sub)
     .fetch_optional(&state.db)
@@ -80,11 +84,15 @@ async fn get_settings(
             goal_ml: r.get("goal_ml"),
             reminder_start_hour: r.get("reminder_start_hour"),
             reminder_end_hour: r.get("reminder_end_hour"),
+            reminder_lunch_start: r.get("reminder_lunch_start"),
+            reminder_lunch_end: r.get("reminder_lunch_end"),
         })),
         None => Ok(Json(SettingsResp {
             goal_ml: 2000,
             reminder_start_hour: 8,
             reminder_end_hour: 20,
+            reminder_lunch_start: 12,
+            reminder_lunch_end: 13,
         })),
     }
 }
@@ -97,18 +105,22 @@ async fn update_settings(
     let goal = payload.goal_ml.unwrap_or(2000);
     let start = payload.reminder_start_hour.unwrap_or(8);
     let end = payload.reminder_end_hour.unwrap_or(20);
+    let lunch_start = payload.reminder_lunch_start.unwrap_or(12);
+    let lunch_end = payload.reminder_lunch_end.unwrap_or(13);
 
     sqlx::query(
         r#"
-        INSERT INTO water_settings (user_id, goal_ml, reminder_start_hour, reminder_end_hour, updated_at)
-        VALUES ($1, $2, $3, $4, NOW())
-        ON CONFLICT (user_id) DO UPDATE SET goal_ml = EXCLUDED.goal_ml, reminder_start_hour = EXCLUDED.reminder_start_hour, reminder_end_hour = EXCLUDED.reminder_end_hour, updated_at = EXCLUDED.updated_at
+        INSERT INTO water_settings (user_id, goal_ml, reminder_start_hour, reminder_end_hour, reminder_lunch_start, reminder_lunch_end, updated_at)
+        VALUES ($1, $2, $3, $4, $5, $6, NOW())
+        ON CONFLICT (user_id) DO UPDATE SET goal_ml = EXCLUDED.goal_ml, reminder_start_hour = EXCLUDED.reminder_start_hour, reminder_end_hour = EXCLUDED.reminder_end_hour, reminder_lunch_start = EXCLUDED.reminder_lunch_start, reminder_lunch_end = EXCLUDED.reminder_lunch_end, updated_at = EXCLUDED.updated_at
         "#
     )
     .bind(&claims.sub)
     .bind(goal)
     .bind(start)
     .bind(end)
+    .bind(lunch_start)
+    .bind(lunch_end)
     .execute(&state.db)
     .await?;
 

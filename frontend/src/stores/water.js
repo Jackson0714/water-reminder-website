@@ -23,7 +23,7 @@ export const useWaterStore = defineStore('water', {
         { amount_ml: amountMl },
         { headers: this.getAuthHeaders() }
       )
-      await this.getStatus()
+      await Promise.all([this.getStatus(), this.getReport()])
       return res.data
     },
 
