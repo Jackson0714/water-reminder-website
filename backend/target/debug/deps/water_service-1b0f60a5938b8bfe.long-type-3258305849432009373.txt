@@ -1,2 +1,0 @@
-fn(axum::extract::State<Arc<GlobalState>>, JwtClaims) -> impl std::future::Future<Output = {type error}> {get_settings}
-fn(axum::extract::State<Arc<GlobalState>>, JwtClaims) -> impl std::future::Future<Output = {type error}> {get_settings}: Handler<_, _>

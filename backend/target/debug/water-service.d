@@ -1,1 +1,0 @@
-/root/water-service/backend/target/debug/water-service: /root/water-service/backend/src/auth/mod.rs /root/water-service/backend/src/error.rs /root/water-service/backend/src/jwt.rs /root/water-service/backend/src/main.rs /root/water-service/backend/src/user/mod.rs /root/water-service/backend/src/water/mod.rs
