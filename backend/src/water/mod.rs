@@ -77,7 +77,7 @@ async fn add_water(
     claims: JwtClaims,
     Json(payload): Json<AddWaterReq>,
 ) -> AppResult<Json<serde_json::Value>> {
-    let today = Utc::now().date_naive();
+    let today = Utc::now().with_timezone(&Shanghai).date_naive();
     let now = Utc::now();
 
     // Insert log
@@ -120,7 +120,7 @@ async fn get_status(
     State(state): State<AppState>,
     claims: JwtClaims,
 ) -> AppResult<Json<WaterStatusResp>> {
-    let today = Utc::now().date_naive();
+    let today = Utc::now().with_timezone(&Shanghai).date_naive();
 
     let row = sqlx::query(
         "SELECT total_ml, goal_ml FROM water_daily WHERE user_id = $1 AND log_date = $2"
@@ -147,7 +147,7 @@ async fn get_report(
     State(state): State<AppState>,
     claims: JwtClaims,
 ) -> AppResult<Json<WaterReportResp>> {
-    let today = Utc::now().date_naive();
+    let today = Utc::now().with_timezone(&Shanghai).date_naive();
 
     let row = sqlx::query(
         "SELECT total_ml, goal_ml FROM water_daily WHERE user_id = $1 AND log_date = $2"
@@ -196,7 +196,7 @@ async fn get_weekly_report(
     State(state): State<AppState>,
     claims: JwtClaims,
 ) -> AppResult<Json<WeeklyReportResp>> {
-    let today = Utc::now().date_naive();
+    let today = Utc::now().with_timezone(&Shanghai).date_naive();
     let days_ago = today.weekday().num_days_from_monday() as i64;
     let week_start = today - Duration::days(days_ago + 6);
     let week_end = today;
